@@ -272,3 +272,34 @@ plt.show()
 #lot slope/shape/contour
 #year
 #area stuff? zoning neighborhood quality etc
+
+# ---------------------------
+# Generate Kaggle submission
+# ---------------------------
+# 1. Load test data
+test_df = pd.read_csv("test.csv")
+print("Loaded test set:", test_df.shape)
+
+# 2. Transform with the *already fitted* preprocessor
+X_test = preprocessor.transform(test_df)
+
+# 3. Predict using the ensemble of models from cross-validation
+test_preds_list = []
+for model in models:  # use all folds for a stronger prediction
+    model.eval()
+    with torch.no_grad():
+        p = model(torch.from_numpy(X_test.astype(np.float32)).to(DEVICE)).cpu().numpy()
+    test_preds_list.append(np.expm1(p))   # inverse of log1p
+# average predictions across folds
+test_preds = np.mean(test_preds_list, axis=0)
+
+# 4. Create submission DataFrame
+#    The competition’s sample_submission.csv typically expects columns: Id, SalePrice
+submission = pd.DataFrame({
+    "Id": test_df["Id"],       # use the Id column from test.csv
+    "SalePrice": test_preds    # your predicted house prices
+})
+
+# 5. Save to CSV (no index!)
+submission.to_csv("submission.csv", index=False)
+print("Saved submission.csv with shape:", submission.shape)
