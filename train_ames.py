@@ -239,33 +239,19 @@ def predict_on_df(df_new: pd.DataFrame):
 # OPTIONAL: quick test on the training rows (should match oof roughly)
 # preds_train = predict_on_df(X_df)
 # # print("Train quick-check RMSE:", mean_squared_error(y_raw, preds_train, squared=False))
-# ---------------------------
-# Generate Kaggle submission
-# ---------------------------
-# 1. Load test data
-test_df = pd.read_csv("test.csv")
-print("Loaded test set:", test_df.shape)
+# ---- inside train_ames.py ----
+def train_and_return_models():
+    """
+    Trains models with 5-fold CV and returns:
+      - models: list of trained PyTorch models (one per fold)
+      - preprocessor: fitted sklearn ColumnTransformer
+      - X_df: original training features (without target)
+      - y_raw: original SalePrice values
+    """
+    # (move all current training logic here, ending right before the old
+    #  'Generate Kaggle submission' comment)
+    return models, preprocessor, X_df, y_raw
 
-# 2. Transform with the *already fitted* preprocessor
-X_test = preprocessor.transform(test_df)
-
-# 3. Predict using the ensemble of models from cross-validation
-test_preds_list = []
-for model in models:  # use all folds for a stronger prediction
-    model.eval()
-    with torch.no_grad():
-        p = model(torch.from_numpy(X_test.astype(np.float32)).to(DEVICE)).cpu().numpy()
-    test_preds_list.append(np.expm1(p))   # inverse of log1p
-# average predictions across folds
-test_preds = np.mean(test_preds_list, axis=0)
-
-# 4. Create submission DataFrame
-#    The competition’s sample_submission.csv typically expects columns: Id, SalePrice
-submission = pd.DataFrame({
-    "Id": test_df["Id"],       # use the Id column from test.csv
-    "SalePrice": test_preds    # your predicted house prices
-})
-
-# 5. Save to CSV (no index!)
-submission.to_csv("submission.csv", index=False)
-print("Saved submission.csv with shape:", submission.shape)
+# Keep this so the script still works when run directly
+if __name__ == "__main__":
+    train_and_return_models()
