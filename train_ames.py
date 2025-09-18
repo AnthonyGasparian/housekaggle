@@ -25,7 +25,7 @@ random.seed(RANDOM_SEED)
 # ---------------------------
 CSV_PATH = "train.csv"   # path to train.csv
 TARGET = "SalePrice"
-N_FOLDS = 5
+N_FOLDS = 10
 BATCH_SIZE = 64
 NUM_EPOCHS = 120
 LR = 1e-3
@@ -238,41 +238,7 @@ def predict_on_df(df_new: pd.DataFrame):
 
 # OPTIONAL: quick test on the training rows (should match oof roughly)
 # preds_train = predict_on_df(X_df)
-# print("Train quick-check RMSE:", mean_squared_error(y_raw, preds_train, squared=False))
-import seaborn as sns
-import matplotlib.pyplot as plt
-
-# Example numeric feature we might have (adjust to your actual column names)
-# If you don't have roof square footage, you could create one by approximation
-# e.g., RoofArea = LotArea * RoofCoverageRatio (if you can define it).
-# For demo let's assume you have: 'RoofMatl', 'RoofStyle', 'GrLivArea', 'SalePrice'
-
-# Price per square foot of living area
-df["price_per_sqft"] = df["SalePrice"] / df["GrLivArea"]
-plt.figure(figsize=(6,4))
-sns.histplot(df["price_per_sqft"], kde=True)
-plt.title("Distribution of Price per Sq Ft (Living Area)")
-plt.show()
-
-plt.figure(figsize=(10,5))
-sns.boxplot(data=df, x="RoofMatl", y="price_per_sqft")
-plt.title("price_per_sqft distribution by Roof Material")
-plt.xticks(rotation=30)
-plt.tight_layout()
-plt.show()
-
-#pool areas
-#exterior
-#roof
-#garage
-#porch
-#kitchen
-#bathroom
-#basement
-#lot slope/shape/contour
-#year
-#area stuff? zoning neighborhood quality etc
-
+# # print("Train quick-check RMSE:", mean_squared_error(y_raw, preds_train, squared=False))
 # ---------------------------
 # Generate Kaggle submission
 # ---------------------------
